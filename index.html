@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Recuvet Gestión</title>
 <meta name="apple-mobile-web-app-title" content="Gestión">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F6F3EC">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" sizes="192x192" href="icon-192.png">
@@ -18,6 +20,7 @@
   p{margin:0;max-width:330px}
   button{min-height:50px;padding:0 26px;border:0;border-radius:25px;background:#2F5D57;color:#fff;font:600 17px system-ui,sans-serif}
   button.suave{background:none;color:#2F5D57;text-decoration:underline;font-weight:500}
+  #guia p+p{margin-top:12px}
   [hidden]{display:none}
 </style>
 </head>
@@ -25,30 +28,29 @@
 <img src="icon-192.png" alt="">
 <h1 id="titulo">Abriendo la Ficha…</h1>
 <div id="guia" hidden>
-  <p><b>iPhone (Safari):</b> Compartir → Agregar a inicio.</p>
-  <p style="margin-top:12px"><b>Android (Chrome):</b> menú ⋮ → Agregar a la pantalla principal.</p>
-  <p style="margin-top:12px">Después abrila siempre desde ese ícono.</p>
+  <p><b>iPhone (Safari):</b> tocá Compartir (el cuadrado con la flecha; si no está a la vista, buscalo en ⋯) y después Agregar a inicio.</p>
+  <p><b>Android (Chrome):</b> menú ⋮ y después Agregar a la pantalla principal.</p>
+  <p>Antes de confirmar, fijate que diga <b>Gestión</b> y tenga este logo verde.</p>
 </div>
 <p id="aviso" hidden>No se pudo abrir con este link. Pedile a Tin el link de la Ficha.</p>
 <button id="abrir" hidden>Abrir la Ficha</button>
-<button id="ver" class="suave" hidden>Guardar el ícono</button>
 <script>
 // La Ficha pide la cuenta de Google y no se puede mostrar dentro de otra página: acá solo se guarda el ícono y se la abre.
 // Su dirección viaja en el link (?k=...) y no se publica: solo está la huella, así este link no puede abrir ninguna otra cosa.
 var HUELLA = '50992a9762910b911e0af9515b6681c8ce505eeec15994c21f55aa30a14294cf';
-var k = new URLSearchParams(location.search).get('k') || '', $ = function (id) { return document.getElementById(id); }, reloj;
-function abrir() { try { localStorage.setItem('recuvet_gestion_icono', '1'); } catch (x) {} location.replace('https://script.google.com/macros/s/' + k + '/exec'); }
-function guia() { clearTimeout(reloj); $('titulo').textContent = 'Guardá Recuvet Gestión en tu celular'; $('guia').hidden = false; $('ver').hidden = true; }
+var k = new URLSearchParams(location.search).get('k') || '', $ = function (id) { return document.getElementById(id); };
+function abrir() { location.href = 'https://script.google.com/macros/s/' + k + '/exec'; }
 function fallo() { $('titulo').textContent = 'Recuvet Gestión'; $('aviso').hidden = false; }
 async function empezar() {
   var h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)));
   if (Array.from(h, function (b) { return b.toString(16).padStart(2, '0'); }).join('') !== HUELLA) {
     return fallo();
   }
-  $('abrir').onclick = abrir; $('ver').onclick = guia; $('abrir').hidden = false;
-  var listo = navigator.standalone; try { listo = listo || localStorage.getItem('recuvet_gestion_icono'); } catch (x) {}
-  if (!listo) return guia();
-  $('ver').hidden = false; reloj = setTimeout(abrir, 1200);
+  $('abrir').onclick = abrir; $('abrir').hidden = false;
+  // Solo el ícono abre la Ficha sola. En el navegador la página se queda quieta: si saltara, se guardaría la Ficha, con la "R".
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return abrir();
+  $('titulo').textContent = 'Guardá Recuvet Gestión en tu celular'; $('guia').hidden = false;
+  $('abrir').className = 'suave'; $('abrir').textContent = 'Ya tengo el ícono, abrir la Ficha';
 }
 empezar().catch(fallo);
 </script>
